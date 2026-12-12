@@ -28,8 +28,8 @@
   --tint: rgba(236, 232, 220, 0.1);
 
   /* accent */
-  --copper: #A9692F;
-  --copper-hi: #D39A5E;
+  --copper: #9E4A2C;
+  --copper-hi: #D6A07E;
 
   --line: rgba(236, 232, 220, 0.14);
 
@@ -1579,3 +1579,145 @@ footer {
   .rental-card-wide .rental-body { padding: 28px 24px 30px; }
   .kit-list { columns: 1; }
 }
+
+
+/* =========================================================
+   Design refresh: fewer template tells
+   - one earthy rust accent, used sparingly
+   - small radii on buttons and nav instead of pills
+   - solid surfaces, no frosted glass or glows
+   - plain-text status labels and links instead of dot badges
+   - no ghost numerals, scroll cue or side dots
+   - uppercase only on big headlines
+   ========================================================= */
+
+/* accent used sparingly: icons and bullets go neutral */
+.plate-icon, .why-icon, .rental-media-icon, .contact-detail svg { color: var(--sage); }
+.plate-list li::before { background: var(--sage); width: 5px; height: 5px; top: 0.6em; }
+.btn-primary:hover, .nav-cta:hover { background: #B4583A; }
+
+/* type: caps only on h1 */
+h2, h3 { text-transform: none; letter-spacing: -0.012em; }
+h2 { font-weight: 700; }
+h3 { font-weight: 650; }
+.nav-links a, .btn, .brand, .quick-label, .nav-cta {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.nav-links a { font-size: 0.95rem; }
+.btn, .nav-cta { font-size: 0.95rem; }
+.brand { font-size: 1rem; letter-spacing: -0.005em; }
+.quick-label { font-size: 1.05rem; }
+.quick-label::after { content: none; }
+.rental-form label { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
+
+/* shapes: small radii instead of pills */
+.btn, .nav-cta { border-radius: 6px; }
+.nav { border-radius: 12px; }
+.nav-links a { border-radius: 6px; }
+.menu-toggle { border-radius: 8px; }
+.post-tag { border-radius: 4px; }
+
+/* solid surfaces, no glass or glow */
+.nav, header.scrolled .nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+header.scrolled .nav { background: #0b110d; border-color: var(--line); }
+#systems .plate {
+  background: #0f1712;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.rental-media { background: #101912; }
+header.menu-open .nav-links, .nav-links { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 860px) { .nav-links { background: #0b110d; } }
+
+/* status: plain text instead of dot badges */
+.plate-status, .item-status {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--bone-dim);
+}
+.plate-status.live, .item-status.live,
+a.plate-status {
+  background: none;
+  color: var(--bone);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+a.plate-status:hover { color: var(--copper-hi); }
+.dot { display: none; }
+
+/* remove decorative numerals and cues */
+.section-head[data-num]::before { content: none; }
+.scroll-cue, .dot-nav { display: none; }
+.step-num {
+  color: var(--bone-dim);
+  -webkit-text-stroke: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.signature-title { color: var(--bone-dim); }
+.post-read-more, .back-to-top { color: var(--bone); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Accessibility ---------- */
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--bone);
+  color: #0b110d;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.video-toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 3;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(236, 232, 220, 0.4);
+  background: rgba(9, 13, 10, 0.75);
+  color: #F1EEE4;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.video-toggle:hover { background: rgba(9, 13, 10, 0.95); }
+@media (max-width: 860px) { #systems .video-toggle { display: none; } }
+
+/* ---------- Footer legal links ---------- */
+
+.footer-legal { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.9rem; }
+.footer-legal a { color: var(--bone-dim); text-decoration: none; }
+.footer-legal a:hover { color: var(--bone); text-decoration: underline; }
+
+/* ---------- Legal pages ---------- */
+
+.legal-page { padding: 160px 0 96px; }
+.legal-body { max-width: 720px; margin: 0 auto; }
+.legal-body h1 { font-size: clamp(2rem, 4.6vw, 3rem); margin-bottom: 12px; }
+.legal-updated { color: var(--bone-dim); font-size: 0.95rem; margin-bottom: 40px; }
+.legal-body h2 { font-size: 1.35rem; margin: 40px 0 12px; }
+.legal-body p, .legal-body li { color: var(--bone-dim); font-size: 1.02rem; }
+.legal-body p { margin-bottom: 16px; }
+.legal-body ul { margin: 0 0 16px 22px; }
+.legal-body li { margin-bottom: 8px; }
+.legal-body a { color: var(--bone); text-underline-offset: 3px; }
+
+.form-note { font-size: 0.9rem; color: var(--bone-dim); }
+.form-note a { color: var(--bone); }

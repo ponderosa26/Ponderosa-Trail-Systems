@@ -22,10 +22,11 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header>
   <div class="nav">
-    <a href="#top" class="brand">
+    <a href="#main" class="brand">
       <img class="brand-mark" src="ponderosalogo1.png" alt="Ponderosa Trail Systems logo">
       Ponderosa Trail Systems
     </a>
@@ -42,16 +43,7 @@
   </div>
 </header>
 
-<nav class="dot-nav" aria-label="Page sections">
-  <a href="#home" data-target="home" aria-label="Top"><span>01</span></a>
-  <a href="#rentals" data-target="rentals" aria-label="Rentals"><span>02</span></a>
-  <a href="#systems" data-target="systems" aria-label="Systems"><span>03</span></a>
-  <a href="#gallery" data-target="gallery" aria-label="Gallery"><span>04</span></a>
-  <a href="#why" data-target="why" aria-label="Why Ponderosa"><span>05</span></a>
-  <a href="#contact" data-target="contact" aria-label="Contact"><span>06</span></a>
-</nav>
-
-<main id="top">
+<main id="main">
 
   <section class="hero" id="home">
     <svg class="contour-bg" viewBox="0 0 1160 520" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -68,7 +60,6 @@
         <a href="#contact" class="btn btn-primary">Get in touch</a>
       </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span></div>
   </section>
 
   <nav class="quick-strip surface-night ridge-top" aria-label="Quick links">
@@ -82,7 +73,7 @@
 
     <section class="rentals-teaser surface-night" id="rentals">
     <div class="wrap">
-      <div class="section-head reveal" data-num="02">
+      <div class="section-head reveal">
         <h2>Rent the gear. Skip the storage.</h2>
         <p>Premium camping gear for your next trip, without buying it all first. We're starting with rooftop tents and growing from there.</p>
       </div>
@@ -92,26 +83,26 @@
           <svg class="plate-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 32L20 7L36 32H4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 7V32M13 32L20 20L27 32" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <h3>Rooftop tents</h3>
           <p>Sleep off the ground and set up fast. Every tent is matched to your vehicle and roof rack before you reserve.</p>
-          <a class="plate-status live" href="rentals.html#request"><span class="dot"></span> Request dates</a>
+          <a class="plate-status live" href="rentals.html#request">Request dates</a>
         </div>
 
         <div class="plate reveal">
           <svg class="plate-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 17H31V28C31 30 29.5 32 27 32H13C10.5 32 9 30 9 28V17Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 17H34M15 12C15 9 17 9 17 6M23 12C23 9 25 9 25 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <h3>Camp kitchen kit</h3>
           <p>Stove, cookware, dinnerware, cooler and water jug for up to six, all in one tote. Just bring the food.</p>
-          <a class="plate-status live" href="rentals.html#camp-kitchen"><span class="dot"></span> See what's included</a>
+          <a class="plate-status live" href="rentals.html#camp-kitchen">See what's included</a>
         </div>
 
         <div class="plate reveal">
           <svg class="plate-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/><rect x="22" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/><rect x="6" y="22" width="12" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M28 22V34M22 28H34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <h3>More camp gear</h3>
           <p>Chairs, shade and more as the rental fleet grows. Tell us what you'd want to rent.</p>
-          <a class="plate-status live" href="rentals.html#request"><span class="dot"></span> Tell us what you need</a>
+          <a class="plate-status live" href="rentals.html#request">Tell us what you need</a>
         </div>
 
       </div>
       <div class="section-cta">
-        <a href="rentals.html" class="btn btn-secondary btn-arrow">See all rentals</a>
+        <a href="rentals.html" class="btn btn-secondary">See all rentals</a>
       </div>
     </div>
   </section>
@@ -121,8 +112,9 @@
       <source src="systems-bg.mp4" type="video/mp4">
     </video>
     <div class="systems-video-overlay"></div>
+    <button class="video-toggle" type="button" aria-pressed="false">Pause video</button>
     <div class="wrap">
-      <div class="section-head reveal" data-num="03">
+      <div class="section-head reveal">
         <h2>Three ways to build your electrical system</h2>
         <p>Pick the package that fits your trip. Each one is a complete electrical rework for an existing overland build. Not sure which fits? Start with a consulting session.</p>
       </div>
@@ -139,7 +131,7 @@
             <li>Fused distribution panel with open, labeled circuits ready for accessories</li>
             <li>Correctly sized cable, breakers and terminations, labeled and documented</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
         <div class="plate reveal">
@@ -153,7 +145,7 @@
             <li>Dedicated 12V fridge circuit plus switched circuits for lighting, USB and accessories</li>
             <li>Inverter for 120V AC when you need it</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
         <div class="plate reveal">
@@ -167,7 +159,7 @@
             <li>Full harness rebuild with protected, serviceable routing, plus a spare fuse and parts kit</li>
             <li>Load-tested and documented before you leave, with wiring diagram and owner's guide</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
       </div>
@@ -180,7 +172,7 @@
 
   <section class="gallery surface-night" id="gallery">
     <div class="wrap">
-      <div class="section-head reveal" data-num="04">
+      <div class="section-head reveal">
         <h2>Built where we play</h2>
         <p>Utah's canyons, fall-color mountain roads and desert slickrock are the test bench. Every system is designed around trips like these.</p>
       </div>
@@ -201,7 +193,7 @@
           <img src="why-photo.jpg" alt="Overland camp setup at dusk">
         </div>
         <div class="why-text reveal">
-          <div class="section-head" data-num="05">
+          <div class="section-head">
             <h2>Why Ponderosa</h2>
             <p>We design for the trip that doesn't go as planned — where reliability matters more than a spec sheet.</p>
           </div>
@@ -266,6 +258,11 @@
       <img class="footer-mark" src="ponderosalogo1.png" alt="Ponderosa Trail Systems logo">
       Ponderosa Trail Systems
     </div>
+    <nav class="footer-legal" aria-label="Legal">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="accessibility.html">Accessibility</a>
+    </nav>
     <div class="footer-meta">&copy; 2026 Ponderosa Trail Systems. All rights reserved.</div>
   </div>
 </footer>

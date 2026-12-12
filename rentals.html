@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header>
   <div class="nav">
@@ -42,7 +43,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
   <section class="about-hero rentals-hero">
     <img class="about-hero-bg" src="trail-tent-night.jpg" alt="Glowing tent under a night sky full of stars">
@@ -52,7 +53,7 @@
       <p>Rent a rooftop tent and a full camp kitchen without buying it all first. Tell us your dates and your vehicle, and we'll match the right setup.</p>
       <div class="hero-actions">
         <a href="#request" class="btn btn-primary">Request dates</a>
-        <a href="#rooftop-tents" class="btn btn-secondary btn-arrow">Browse gear</a>
+        <a href="#rooftop-tents" class="btn btn-secondary">Browse gear</a>
       </div>
     </div>
   </section>
@@ -91,7 +92,7 @@
           <div class="rental-body">
             <h3>Will it fit my vehicle?</h3>
             <p>Rooftop tents need a roof rack rated for the tent's weight while driving. Send us your vehicle and rack details and we'll check the fit before you reserve.</p>
-            <a href="#request" class="btn btn-secondary btn-arrow">Ask about fit</a>
+            <a href="#request" class="btn btn-secondary">Ask about fit</a>
           </div>
         </article>
 
@@ -151,17 +152,17 @@
       <div class="rental-grid">
         <article class="rental-card reveal">
           <div class="rental-body">
-            <span class="plate-status"><span class="dot"></span> Coming soon</span>
+            <span class="plate-status">Coming soon</span>
             <h3>Camp chairs &amp; comforts</h3>
             <p>Chairs, shade and other basecamp comforts to make camp feel like home.</p>
           </div>
         </article>
         <article class="rental-card reveal">
           <div class="rental-body">
-            <span class="plate-status live"><span class="dot"></span> Tell us</span>
+            <span class="plate-status live">Tell us</span>
             <h3>What would you rent?</h3>
             <p>Looking for something specific? Tell us what you'd rent and it helps decide what we add next.</p>
-            <a href="#request" class="btn btn-secondary btn-arrow">Make a request</a>
+            <a href="#request" class="btn btn-secondary">Make a request</a>
           </div>
         </article>
       </div>
@@ -209,6 +210,7 @@
             <button type="submit" class="btn btn-primary">Send request</button>
             <a href="mailto:ponderosatrailsystems@gmail.com" class="btn btn-secondary" data-text-us data-sms-body="Hey Connelly, I'm interested in renting gear from Ponderosa Trail Systems and I've got a couple questions">Text us instead</a>
           </div>
+          <p class="field-wide form-note">We use what you send only to reply and arrange your rental. See our <a href="privacy.html">Privacy Policy</a>.</p>
         </form>
       </div>
     </div>
@@ -234,6 +236,11 @@
       <img class="footer-mark" src="ponderosalogo1.png" alt="Ponderosa Trail Systems logo">
       Ponderosa Trail Systems
     </div>
+    <nav class="footer-legal" aria-label="Legal">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="accessibility.html">Accessibility</a>
+    </nav>
     <div class="footer-meta">&copy; 2026 Ponderosa Trail Systems. All rights reserved.</div>
   </div>
 </footer>

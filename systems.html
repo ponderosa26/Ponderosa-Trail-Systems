@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header>
   <div class="nav">
@@ -42,13 +43,14 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
   <section class="systems-hero">
     <video class="systems-hero-bg" autoplay muted loop playsinline poster="systems-hero-bg-poster.jpg">
       <source src="systems-hero-bg.mp4" type="video/mp4">
     </video>
     <div class="systems-hero-overlay"></div>
+    <button class="video-toggle" type="button" aria-pressed="false">Pause video</button>
     <div class="wrap">
       <h1>Systems, organized by platform.</h1>
       <p>Every build is different depending on what you're driving and towing. Browse by platform below, or start with a consulting session if you're not sure where to begin.</p>
@@ -86,7 +88,7 @@
             <li>Fused distribution panel with open, labeled circuits ready for accessories</li>
             <li>Correctly sized cable, breakers and terminations, labeled and documented</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
         <div class="plate reveal">
@@ -100,7 +102,7 @@
             <li>Dedicated 12V fridge circuit plus switched circuits for lighting, USB and accessories</li>
             <li>Inverter for 120V AC when you need it</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
         <div class="plate reveal">
@@ -114,7 +116,7 @@
             <li>Full harness rebuild with protected, serviceable routing, plus a spare fuse and parts kit</li>
             <li>Load-tested and documented before you leave, with wiring diagram and owner's guide</li>
           </ul>
-          <a class="plate-status live" href="index.html#contact"><span class="dot"></span> Request a quote</a>
+          <a class="plate-status live" href="index.html#contact">Request a quote</a>
         </div>
 
       </div>
@@ -134,17 +136,17 @@
         <div class="item-tile reveal">
           <h3>Electrical Systems</h3>
           <p>Wiring, control panels, and power management sized for camper and RV loads.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>Solar Integration</h3>
           <p>Panel and charge-controller setups designed to keep a camper's battery bank topped off.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>12V Refrigeration</h3>
           <p>Dometic-compatible refrigeration integrated cleanly into your camper's power system.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
       </div>
     </div>
@@ -163,17 +165,17 @@
         <div class="item-tile reveal">
           <h3>Electrical Systems</h3>
           <p>Compact wiring and power management designed to fit inside an in-vehicle build.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>Solar Integration</h3>
           <p>Roof or ground-deployable panel setups sized for a vehicle-based electrical system.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>12V Refrigeration</h3>
           <p>Space-efficient refrigeration setups built for in-cabin or rear-cargo installs.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
       </div>
     </div>
@@ -192,17 +194,17 @@
         <div class="item-tile reveal">
           <h3>Electrical Systems</h3>
           <p>Power management built around a truck camper's tighter footprint and payload limits.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>Solar Integration</h3>
           <p>Low-profile solar setups sized to keep a truck camper powered on extended trips.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
         <div class="item-tile reveal">
           <h3>12V Refrigeration</h3>
           <p>Compact refrigeration options that fit a truck camper's limited interior space.</p>
-          <div class="item-status"><span class="dot"></span> In development</div>
+          <div class="item-status">In development</div>
         </div>
       </div>
     </div>
@@ -216,6 +218,11 @@
       <img class="footer-mark" src="ponderosalogo1.png" alt="Ponderosa Trail Systems logo">
       Ponderosa Trail Systems
     </div>
+    <nav class="footer-legal" aria-label="Legal">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="accessibility.html">Accessibility</a>
+    </nav>
     <div class="footer-meta">&copy; 2026 Ponderosa Trail Systems. All rights reserved.</div>
   </div>
 </footer>

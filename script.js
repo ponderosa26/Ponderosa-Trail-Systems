@@ -114,3 +114,17 @@ if (dots.length) {
       '&body=' + encodeURIComponent(lines.join('\n'));
   });
 })();
+
+// Pause / play buttons for background videos (WCAG 2.2.2)
+document.querySelectorAll('.video-toggle').forEach((btn) => {
+  const video = btn.parentElement.querySelector('video');
+  if (!video) { btn.remove(); return; }
+  const set = (paused) => {
+    btn.textContent = paused ? 'Play video' : 'Pause video';
+    btn.setAttribute('aria-pressed', String(paused));
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.pause(); video.removeAttribute('autoplay'); set(true); }
+  btn.addEventListener('click', () => {
+    if (video.paused) { video.play(); set(false); } else { video.pause(); set(true); }
+  });
+});
