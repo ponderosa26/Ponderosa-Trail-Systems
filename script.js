@@ -128,3 +128,19 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
     if (video.paused) { video.play(); set(false); } else { video.pause(); set(true); }
   });
 });
+
+// Prefill the rental request form from the home page booking bar (?gear=&start=&end=)
+(function () {
+  const form = document.getElementById('rental-form');
+  if (!form) return;
+  const q = new URLSearchParams(window.location.search);
+  if (!q.has('gear') && !q.has('start')) return;
+  const f = form.elements;
+  if (q.get('gear')) {
+    Array.from(f.gear.options).forEach((o) => { if (o.text === q.get('gear')) f.gear.value = o.value; });
+  }
+  if (q.get('start')) f.start.value = q.get('start');
+  if (q.get('end')) f.end.value = q.get('end');
+  const target = document.getElementById('request');
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 150);
+})();
