@@ -1989,3 +1989,5 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
   .booking-bar { grid-template-columns: 1fr 1fr; }
   .booking-bar label:first-child, .booking-bar .btn { grid-column: 1 / -1; }
 }
+
+.hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); }
