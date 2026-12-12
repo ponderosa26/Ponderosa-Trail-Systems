@@ -1997,3 +1997,6 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
   .booking-bar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   .booking-bar input[type="date"] { padding: 0 8px; font-size: 0.9rem; }
 }
+
+/* photos back in color, slightly muted to keep the moody look */
+.hero, .systems-hero-bg, .about-hero-bg, .systems-video-bg { filter: saturate(0.85) contrast(1.03); }
