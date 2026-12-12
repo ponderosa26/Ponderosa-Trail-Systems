@@ -1991,3 +1991,9 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
 }
 
 .hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); }
+.booking-bar { width: 100%; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto; }
+.booking-bar label, .booking-bar input, .booking-bar select { min-width: 0; }
+@media (max-width: 860px) {
+  .booking-bar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .booking-bar input[type="date"] { padding: 0 8px; font-size: 0.9rem; }
+}
