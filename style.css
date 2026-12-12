@@ -1721,3 +1721,71 @@ a.plate-status:hover { color: var(--copper-hi); }
 
 .form-note { font-size: 0.9rem; color: var(--bone-dim); }
 .form-note a { color: var(--bone); }
+
+/* ---------- Electrical tiers: comparison columns, not icon cards ---------- */
+
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 32px 36px;
+  border-left: 1px solid var(--line);
+}
+
+.tier:first-child { border-left: none; padding-left: 0; }
+.tier:last-child { padding-right: 0; }
+
+#systems .tiers { background: rgba(9, 13, 10, 0.72); border-color: rgba(236, 232, 220, 0.18); }
+#systems .tier { border-color: rgba(236, 232, 220, 0.18); }
+#systems .tier:first-child { padding-left: 32px; }
+#systems .tier:last-child { padding-right: 32px; }
+
+.tier-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bone-dim);
+  margin-bottom: 6px;
+}
+
+.tier h3 { font-size: 1.7rem; margin-bottom: 10px; }
+
+.tier > p:not(.tier-label) {
+  color: var(--bone-dim);
+  font-size: 0.98rem;
+  margin-bottom: 22px;
+  min-height: 3.2em;
+}
+
+.tier-list {
+  list-style: none;
+  flex: 1;
+  margin-bottom: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.tier-list li {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--bone);
+}
+
+.tier-list li:first-child { color: var(--bone-dim); font-style: italic; }
+.tier:first-child .tier-list li:first-child { color: var(--bone); font-style: normal; }
+
+.tier-btn { align-self: flex-start; }
+
+@media (max-width: 860px) {
+  .tiers { grid-template-columns: 1fr; }
+  .tier, #systems .tier { border-left: none; border-top: 1px solid var(--line); padding: 28px 0 32px; }
+  #systems .tier { padding: 28px 22px 32px; }
+  .tier:first-child { border-top: none; }
+  .tier > p:not(.tier-label) { min-height: 0; }
+}
