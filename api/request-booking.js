@@ -39,9 +39,17 @@ module.exports = async (req, res) => {
   const email = text(body.email, 200);
   const start = text(body.start, 10);
   const end = text(body.end, 10);
+  const vehicle = text(body.vehicle, 200);
+  const crossbars = text(body.crossbars, 10);
 
   if (!needs || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !isDate(start) || !isDate(end)) {
     return res.status(400).json({ ok: false, reason: 'invalid' });
+  }
+
+  // A rooftop tent has to fit the vehicle, so those two answers are required.
+  const needsVehicle = needs.includes('rooftop-tent');
+  if (needsVehicle && (vehicle.length < 3 || !['Yes', 'No', 'Not sure'].includes(crossbars))) {
+    return res.status(400).json({ ok: false, reason: 'vehicle' });
   }
 
   const url = (process.env.SUPABASE_URL || process.env.supabase_url || '').trim().replace(/\/+$/, '');
@@ -61,7 +69,8 @@ module.exports = async (req, res) => {
         p_name: name,
         p_email: email,
         p_phone: text(body.phone, 40),
-        p_vehicle: text(body.vehicle, 200),
+        p_vehicle: needsVehicle ? vehicle : '',
+        p_crossbars: needsVehicle ? crossbars : '',
         p_notes: text(body.notes, 2000)
       })
     });

@@ -83,19 +83,29 @@ if (dots.length) {
   });
 })();
 
-// Rental request form: saves the request and holds the dates
-(function () {
-  const form = document.getElementById('rental-form');
-  if (!form) return;
-
+// Rental request forms (the Rentals page and the home page checkout window):
+// save the request and hold the dates
+document.querySelectorAll('[data-request-form]').forEach((form) => {
   // "Request this" buttons preselect the gear in the form
-  document.querySelectorAll('.rental-pick').forEach((btn) => {
+  if (form.id === 'rental-form') document.querySelectorAll('.rental-pick').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sel = form.elements.gear;
       Array.from(sel.options).forEach((o) => { if (o.text === btn.dataset.gear) sel.value = o.value; });
       sel.dispatchEvent(new Event('change'));
     });
   });
+
+  // Vehicle and crossbars are required for a tent, and hidden when there's no tent.
+  const hasTent = () => /tent/i.test(form.elements.gear.value);
+  function showVehicle() {
+    form.querySelectorAll('[data-tent-only]').forEach((label) => {
+      label.hidden = !hasTent();
+      label.querySelector('input, select').disabled = !hasTent();
+    });
+  }
+  form.elements.gear.addEventListener('change', showVehicle);
+  document.addEventListener('range-sync', showVehicle);
+  showVehicle();
 
   const f = form.elements;
   const button = form.querySelector('[type="submit"]');
@@ -110,7 +120,8 @@ if (dots.length) {
       'Email: ' + f.email.value,
       'Phone: ' + (f.phone.value || 'not provided'),
       'Gear: ' + f.gear.value,
-      'Vehicle / rack: ' + (f.vehicle.value || 'not provided'),
+      hasTent() ? 'Vehicle: ' + f.vehicle.value : null,
+      hasTent() ? 'Crossbars: ' + f.crossbars.value : null,
       'Pickup: ' + (f.start.value || 'not set'),
       'Return: ' + (f.end.value || 'not set'),
       '',
@@ -134,10 +145,12 @@ if (dots.length) {
     add('p', 'One last step: send us the email that just opened so we can confirm. If it didn\'t open, use the button below.');
     const a = add('a', 'Email us to confirm', 'btn btn-primary');
     a.href = link;
-    const panel = form.closest('.request-panel');
-    panel.replaceChildren(box);
+    const panel = form.closest('[data-request-box]');
+    panel.querySelector('[data-request-body]').hidden = true;
+    panel.appendChild(box);
     box.focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'center' });
+    if (panel.tagName !== 'DIALOG') panel.scrollIntoView({ block: 'center' });
+    document.dispatchEvent(new Event('dates-held'));
     window.location.href = link;
   }
 
@@ -159,7 +172,7 @@ if (dots.length) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: f.name.value, email: f.email.value, phone: f.phone.value, gear: f.gear.value,
-          vehicle: f.vehicle.value, start: f.start.value, end: f.end.value, notes: f.notes.value, website: f.website.value
+          vehicle: f.vehicle.value, crossbars: f.crossbars.value, start: f.start.value, end: f.end.value, notes: f.notes.value, website: f.website.value
         })
       });
       result = await response.json();
@@ -175,6 +188,8 @@ if (dots.length) {
       document.dispatchEvent(new Event('stock-changed'));
     } else if (result.reason === 'too_many') {
       say('You already have two requests on hold. Please email or text us to add another.');
+    } else if (result.reason === 'vehicle') {
+      say('Please add your vehicle and whether it has crossbars.');
     } else if (result.reason === 'invalid') {
       say('Please check your email address and dates, then try again.');
     } else {
@@ -182,6 +197,65 @@ if (dots.length) {
       window.location.href = emailLink();
     }
   });
+});
+
+// Home page: "Check availability" opens the checkout window with the choices filled in
+(function () {
+  const bar = document.querySelector('.booking-bar');
+  const box = document.getElementById('checkout');
+  if (!bar || !box || !box.showModal) return; // older browsers go to the Rentals page instead
+
+  const PRICES = {
+    tent: ['Rooftop tent', 'Price confirmed by email'],
+    kit: ['Camp kitchen kit', '$45 first day, $15 each additional day']
+  };
+  const nice = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  const part = (name) => box.querySelector('[data-sum="' + name + '"]');
+
+  bar.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const from = bar.elements, to = box.querySelector('form').elements;
+    const message = bar.querySelector('.range-msg');
+    if (!from.start.value || !from.end.value) {
+      bar.querySelector(from.start.value ? '[data-range="end"]' : '[data-range="start"]').click();
+      message.textContent = 'Please choose your pickup and return dates.';
+      return;
+    }
+    message.textContent = '';
+
+    // Copy the choices over so nobody types them twice
+    ['gear', 'start', 'end'].forEach((name) => { to[name].value = from[name].value; });
+    to.gear.dispatchEvent(new Event('change'));
+    box.querySelector('.range-msg').textContent = '';
+
+    part('gear').textContent = from.gear.value;
+    part('dates').textContent = nice(from.start.value) + ' to ' + nice(from.end.value);
+    const lines = [];
+    if (/tent/i.test(from.gear.value)) lines.push(PRICES.tent);
+    if (/kitchen/i.test(from.gear.value)) lines.push(PRICES.kit);
+    part('prices').replaceChildren(...lines.map((words) => {
+      const li = document.createElement('li');
+      words.forEach((word) => { const span = document.createElement('span'); span.textContent = word; li.appendChild(span); });
+      return li;
+    }));
+
+    // Start fresh if the last request already went through
+    const done = box.querySelector('.held');
+    if (done) done.remove();
+    box.querySelector('[data-request-body]').hidden = false;
+    box.showModal();
+    box.scrollTop = 0;
+  });
+
+  // Once dates are held, clear them from the bar and refresh the calendar
+  document.addEventListener('dates-held', () => {
+    bar.elements.start.value = '';
+    bar.elements.end.value = '';
+    document.dispatchEvent(new Event('range-sync'));
+    document.dispatchEvent(new Event('stock-changed'));
+  });
+
+  box.querySelectorAll('[data-checkout-close]').forEach((btn) => btn.addEventListener('click', () => box.close()));
 })();
 
 // Pause / play buttons for background videos (WCAG 2.2.2)

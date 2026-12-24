@@ -275,6 +275,40 @@
   </div>
 </footer>
 
+<dialog class="checkout" id="checkout" aria-labelledby="checkout-title" data-request-box>
+  <button type="button" class="checkout-close" data-checkout-close aria-label="Close checkout">&times;</button>
+  <div data-request-body>
+    <h2 id="checkout-title">Checkout</h2>
+    <div class="checkout-summary">
+      <div><p class="checkout-gear" data-sum="gear"></p><p data-sum="dates"></p></div>
+      <button type="button" class="checkout-change" data-checkout-close>Change</button>
+    </div>
+    <ul class="checkout-prices" data-sum="prices"></ul>
+    <form class="rental-form" id="checkout-form" data-request-form>
+      <input type="hidden" name="gear">
+      <input type="hidden" name="start">
+      <input type="hidden" name="end">
+      <label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+      <label data-tent-only>Vehicle (year, make and model)<input type="text" name="vehicle" maxlength="200" placeholder="e.g. 2015 Toyota 4Runner" required></label>
+      <label data-tent-only>Does it have roof crossbars?
+        <select name="crossbars" required>
+          <option value="">Choose one</option>
+          <option>Yes</option>
+          <option>No</option>
+          <option>Not sure</option>
+        </select>
+      </label>
+      <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+      <label>Notes (optional)<input type="text" name="notes" maxlength="2000" placeholder="Group size, trip location, questions"></label>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="range-msg" role="status"></p>
+      <button type="submit" class="btn btn-dark field-wide">Hold my dates</button>
+      <p class="field-wide form-note">No payment now. We'll hold your dates for 24 hours and email you to confirm the details and total. See our <a href="privacy.html">Privacy Policy</a>.</p>
+    </form>
+  </div>
+</dialog>
+
 <script src="script.js"></script>
 
 </body>

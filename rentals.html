@@ -187,12 +187,13 @@
 
   <section class="rental-request surface-night" id="request">
     <div class="wrap">
-      <div class="request-panel reveal">
+      <div class="request-panel reveal" data-request-box>
+        <div data-request-body>
         <div class="section-head">
           <h2>Request dates</h2>
           <p>Send a request and we'll hold your dates for 24 hours while we check the details and send you a quote. Nothing is charged now.</p>
         </div>
-        <form class="rental-form" id="rental-form">
+        <form class="rental-form" id="rental-form" data-request-form>
           <label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
           <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
           <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
@@ -204,7 +205,15 @@
               <option>Other camp gear</option>
             </select>
           </label>
-          <label>Vehicle and roof rack<input type="text" name="vehicle" maxlength="200" placeholder="e.g. 2015 4Runner with crossbars"></label>
+          <label data-tent-only>Vehicle (year, make and model)<input type="text" name="vehicle" maxlength="200" placeholder="e.g. 2015 Toyota 4Runner" required></label>
+          <label data-tent-only>Does it have roof crossbars?
+            <select name="crossbars" required>
+              <option value="">Choose one</option>
+              <option>Yes</option>
+              <option>No</option>
+              <option>Not sure</option>
+            </select>
+          </label>
           <div class="field">
             <span class="field-label" id="rq-start-label">Pickup date</span>
             <button type="button" class="date-field" data-range="start" aria-haspopup="dialog" aria-labelledby="rq-start-label rq-start-val"><span id="rq-start-val">Select date</span></button>
@@ -223,6 +232,7 @@
           </div>
           <p class="field-wide form-note">A request holds your dates but isn't a confirmed rental until we confirm it. We use what you send only to reply and arrange your rental. See our <a href="privacy.html">Privacy Policy</a>.</p>
         </form>
+        </div>
       </div>
     </div>
   </section>
