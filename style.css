@@ -2078,3 +2078,9 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
 .rp-sum { flex: 1; font-size: 0.9rem; font-weight: 600; }
 .rp-link { border: none; background: none; color: #404040; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
 .rp-done { border: none; border-radius: 6px; background: #0a0a0a; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; padding: 8px 18px; cursor: pointer; }
+.rp-day.in-range:hover:not(:disabled) { background: #e0e0df; border-radius: 0; }
+.rp-day.is-start:hover, .rp-day.is-end:hover { background: #0a0a0a; }
+.rp-day.is-start:hover { border-radius: 6px 0 0 6px; }
+.rp-day.is-end:hover { border-radius: 0 6px 6px 0; }
+.rp-day.solo:hover { border-radius: 6px; }
+.rp-day.is-preview, .rp-day.is-preview:hover { background: #404040; color: #fff; border-radius: 0 6px 6px 0; }
