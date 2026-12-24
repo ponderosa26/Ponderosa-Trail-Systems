@@ -2089,3 +2089,4 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
 .range-msg { grid-column: 1 / -1; max-width: none; margin: 0; font-size: 0.92rem; font-weight: 600; color: #9b1c1c; }
 .range-msg:empty { display: none; }
 .booking-bar .range-msg, .request-panel .range-msg { color: #9b1c1c; }
+.hero .booking-bar .range-msg { margin: 0; max-width: none; font-size: 0.92rem; color: #9b1c1c; opacity: 1; text-shadow: none; }

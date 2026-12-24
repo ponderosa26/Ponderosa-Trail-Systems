@@ -17,9 +17,10 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'Only GET is allowed' });
   }
 
-  // The two private settings saved in Vercel.
-  const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const key = (process.env.SUPABASE_SECRET_KEY || '').trim();
+  // The two private settings saved in Vercel. Capital letters matter in these names,
+  // so each line also accepts the lowercase spelling they were first saved with.
+  const url = (process.env.SUPABASE_URL || process.env.supabase_url || '').trim().replace(/\/+$/, '');
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.supabase_SECRET_KEY || '').trim();
   if (!url || !key) {
     console.error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY');
     return res.status(500).json({ error: 'Availability is not set up' });
