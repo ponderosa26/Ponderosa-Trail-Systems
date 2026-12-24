@@ -2084,3 +2084,8 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
 .rp-day.is-end:hover { border-radius: 0 6px 6px 0; }
 .rp-day.solo:hover { border-radius: 6px; }
 .rp-day.is-preview, .rp-day.is-preview:hover { background: #404040; color: #fff; border-radius: 0 6px 6px 0; }
+
+/* booked days and the "dates are taken" message */
+.range-msg { grid-column: 1 / -1; max-width: none; margin: 0; font-size: 0.92rem; font-weight: 600; color: #9b1c1c; }
+.range-msg:empty { display: none; }
+.booking-bar .range-msg, .request-panel .range-msg { color: #9b1c1c; }

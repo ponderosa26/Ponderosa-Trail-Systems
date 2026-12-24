@@ -92,7 +92,8 @@ if (dots.length) {
   document.querySelectorAll('.rental-pick').forEach((btn) => {
     btn.addEventListener('click', () => {
       const sel = form.elements.gear;
-      Array.from(sel.options).forEach((o) => { if (o.text.indexOf(btn.dataset.gear) === 0) sel.value = o.value; });
+      Array.from(sel.options).forEach((o) => { if (o.text === btn.dataset.gear) sel.value = o.value; });
+      sel.dispatchEvent(new Event('change'));
     });
   });
 
@@ -150,7 +151,7 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
 // Date range picker: one calendar for pickup + return.
 // After a pickup date is chosen it switches to the return date,
 // stays on the same month, and highlights the selected range.
-// To block booked dates later, return true from isBlocked(iso).
+// Booked dates come from /api/availability and are greyed out.
 // ---------------------------------------------------------------
 (function () {
   const forms = Array.from(document.querySelectorAll('form')).filter((f) => f.querySelector('[data-range="start"]'));
@@ -162,7 +163,47 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const short = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const long = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  const isBlocked = (iso) => false; // hook for inventory availability
+
+  // ----- Availability -----
+  // Which inventory each choice in the gear menu needs.
+  const NEEDS = {
+    'Rooftop tent': ['rooftop-tent'],
+    'Camp kitchen kit': ['kitchen-kit'],
+    'Rooftop tent and kitchen kit': ['rooftop-tent', 'kitchen-kit']
+  };
+  let stock = null;   // null = not loaded, so nothing is greyed out
+  let loadedAt = 0;
+
+  // Is at least one item of every needed type free from first to last (YYYY-MM-DD)?
+  // It has to be the SAME item for the whole trip, not a different one each day.
+  function isFree(s, first, last) {
+    if (!stock) return true;
+    const needs = NEEDS[s.form.elements.gear.value] || [];
+    return needs.every((type) => (stock[type] || []).some((busy) =>
+      busy.every(([out, back]) => last < out || first > back)));
+  }
+
+  function loadStock() {
+    if (Date.now() - loadedAt < 30000) return;
+    loadedAt = Date.now();
+    fetch('/api/availability')
+      .then((r) => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .then((data) => {
+        stock = data;
+        states.forEach(checkDates);
+        if (st) { const had = document.activeElement && document.activeElement.dataset.iso; render(); const d = had && pop.querySelector('[data-iso="' + had + '"]'); if (d) d.focus({ preventScroll: true }); }
+      })
+      .catch((err) => { loadedAt = 0; console.warn('Could not load availability:', err.message); });
+  }
+
+  // If the chosen dates don't work for the chosen gear, clear them and say so.
+  function checkDates(s) {
+    const a = s.startIn.value, b = s.endIn.value || a;
+    if (!a || isFree(s, a, b)) return;
+    s.startIn.value = ''; s.endIn.value = ''; s.mode = 'start';
+    s.sync();
+    s.msg.textContent = 'Those dates are already booked for this gear. Please pick new dates.';
+  }
 
   const pop = document.createElement('div');
   pop.className = 'range-pop';
@@ -180,8 +221,13 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
       endBtn: form.querySelector('[data-range="end"]'),
       startIn: form.querySelector('input[name="start"]'),
       endIn: form.querySelector('input[name="end"]'),
-      mode: 'start', view: null, hover: null
+      mode: 'start', view: null, hover: null,
+      msg: document.createElement('p')
     };
+    s.msg.className = 'range-msg';
+    s.msg.setAttribute('role', 'status');
+    form.appendChild(s.msg);
+    form.elements.gear.addEventListener('change', () => { s.msg.textContent = ''; checkDates(s); });
     s.sync = () => {
       const a = fromISO(s.startIn.value), b = fromISO(s.endIn.value);
       s.startBtn.firstElementChild.textContent = a ? short(a) : 'Select date';
@@ -196,10 +242,13 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
   }
   const states = forms.map(makeState);
   document.addEventListener('range-sync', () => states.forEach((s) => s.sync()));
+  loadStock();
 
   function open(s, mode) {
     st = s;
     s.mode = mode;
+    s.hover = null;
+    loadStock();
     const a = fromISO(s.startIn.value), b = fromISO(s.endIn.value);
     if (mode === 'end' && !a) s.mode = 'start';
     const base = (s.mode === 'end' ? a : a) || b || today;
@@ -241,15 +290,18 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
     for (let d = 1; d <= days; d++) {
       const date = new Date(first.getFullYear(), first.getMonth(), d);
       const iso = toISO(date);
-      const off = date < today || isBlocked(iso);
+      const trip = st.mode === 'end' && a && date > a;
+      const booked = date >= today && !isFree(st, trip ? st.startIn.value : iso, iso);
+      const off = date < today || booked;
       const cls = ['rp-day'];
+      if (booked) cls.push('is-booked');
       if (a && date.getTime() === a.getTime()) { cls.push('is-start'); if (!endish) cls.push('solo'); }
       if (endish && date.getTime() === endish.getTime()) cls.push(b ? 'is-end' : 'is-end is-preview');
       if (a && endish && date > a && date < endish) cls.push('in-range');
       if (date.getTime() === today.getTime()) cls.push('is-today');
       const sel = cls.includes('is-start') || (cls.includes('is-end') && b);
       h += '<button type="button" class="' + cls.join(' ') + '" data-iso="' + iso + '"' + (off ? ' disabled' : '') +
-        ' aria-label="' + long(date) + (off ? ', unavailable' : '') + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + d + '</button>';
+        ' aria-label="' + long(date) + (booked ? ', booked' : off ? ', unavailable' : '') + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + d + '</button>';
     }
     return h + '</div></div>';
   }
@@ -278,10 +330,11 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
 
   function pick(iso) {
     const s = st, d = fromISO(iso), a = fromISO(s.startIn.value);
+    s.msg.textContent = '';
     if (s.mode === 'start' || !a || d < a) {
       s.startIn.value = iso;
       const b = fromISO(s.endIn.value);
-      if (b && b <= d) s.endIn.value = '';
+      if (b && (b <= d || !isFree(s, iso, s.endIn.value))) s.endIn.value = '';
       s.mode = 'end';
     } else if (d.getTime() === a.getTime()) {
       return;
@@ -337,7 +390,14 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
     if (d < today) return;
     let target = pop.querySelector('[data-iso="' + toISO(d) + '"]');
     if (!target) { st.view = new Date(st.view.getFullYear(), st.view.getMonth() + (step > 0 ? 1 : -1), 1); render(); target = pop.querySelector('[data-iso="' + toISO(d) + '"]'); }
-    if (target) target.focus();
+    // Skip over booked days
+    for (let i = 0; target && target.disabled && i < 60; i++) {
+      d.setDate(d.getDate() + step);
+      if (d < today) return;
+      target = pop.querySelector('[data-iso="' + toISO(d) + '"]');
+      if (!target) { st.view = new Date(d.getFullYear(), d.getMonth(), 1); render(); target = pop.querySelector('[data-iso="' + toISO(d) + '"]'); }
+    }
+    if (target && !target.disabled) target.focus();
   });
 
   document.addEventListener('mousedown', (e) => {
