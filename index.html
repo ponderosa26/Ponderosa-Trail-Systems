@@ -90,6 +90,7 @@
       <div class="rent-copy reveal">
         <h2>Gear rentals</h2>
         <p class="rent-intro">Camp with good gear without buying and storing all of it. Pick up in Highland, use it for the weekend, bring it back.</p>
+        <p class="rent-visitors"><strong>Visiting Utah?</strong> You don't have to pack your camping gear. <a href="rentals.html#camp-kitchen">See the camp kitchen kit</a></p>
         <ul class="rent-list">
           <li>
             <a href="rentals.html#rooftop-tents">
@@ -299,8 +300,18 @@
           <option>Not sure</option>
         </select>
       </label>
-      <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
-      <label>Notes (optional)<input type="text" name="notes" maxlength="2000" placeholder="Group size, trip location, questions"></label>
+      <label>Fly in or local pickup?
+        <select name="trip" required>
+          <option value="">Choose one</option>
+          <option>Local pickup</option>
+          <option>Flying in</option>
+        </select>
+      </label>
+      <label><span>Phone<span data-phone-optional> (optional)</span></span><input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+      <label data-fly-only hidden>When do you land?<input type="text" name="arrival" maxlength="100" placeholder="e.g. Friday, 2:30pm at SLC" required disabled></label>
+      <label data-fly-only hidden>Where are you staying? (optional)<input type="text" name="staying" maxlength="200" placeholder="City, hotel or campground" disabled></label>
+      <p class="fly-note" data-fly-only hidden>Pickup is in Highland, about 30 miles south of the Salt Lake airport. We'll contact you to set a time that works with your flight.</p>
+      <label class="field-wide">What else do you need? (optional)<input type="text" name="notes" maxlength="2000" placeholder="Group size, other gear, questions"></label>
       <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <p class="range-msg" role="status"></p>
       <button type="submit" class="btn btn-dark field-wide">Hold my dates</button>

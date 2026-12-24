@@ -2154,3 +2154,10 @@ html:has(.checkout[open]) { overflow: hidden; }
 @media (max-width: 560px) {
   .checkout { padding: 28px 20px 24px; }
 }
+
+/* flying in, and visitors to Utah */
+.rental-form .fly-note { grid-column: 1 / -1; margin: 0; max-width: none; font-size: 0.95rem; color: #404040; }
+.fly-note[hidden] { display: none; }
+.rent-visitors { margin: -10px 0 28px; color: var(--bone-dim); }
+.rent-visitors strong, .category-head p strong { color: var(--bone); }
+.rent-visitors a { color: var(--bone); text-underline-offset: 3px; }

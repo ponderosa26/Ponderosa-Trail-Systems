@@ -46,6 +46,17 @@ module.exports = async (req, res) => {
     return res.status(400).json({ ok: false, reason: 'invalid' });
   }
 
+  // Everyone says how they're getting here. People flying in also give
+  // their arrival time and a phone number, so pickup can be planned.
+  const trip = text(body.trip, 20);
+  const flying = trip === 'Flying in';
+  const phone = text(body.phone, 40);
+  const arrival = text(body.arrival, 100);
+  if (!flying && trip !== 'Local pickup') return res.status(400).json({ ok: false, reason: 'trip' });
+  if (flying && (arrival.length < 2 || phone.replace(/\D/g, '').length < 7)) {
+    return res.status(400).json({ ok: false, reason: 'arrival' });
+  }
+
   // A rooftop tent has to fit the vehicle, so those two answers are required.
   const needsVehicle = needs.includes('rooftop-tent');
   if (needsVehicle && (vehicle.length < 3 || !['Yes', 'No', 'Not sure'].includes(crossbars))) {
@@ -68,9 +79,12 @@ module.exports = async (req, res) => {
         p_return: end,
         p_name: name,
         p_email: email,
-        p_phone: text(body.phone, 40),
+        p_phone: phone,
         p_vehicle: needsVehicle ? vehicle : '',
         p_crossbars: needsVehicle ? crossbars : '',
+        p_trip_type: trip,
+        p_arrival: flying ? arrival : '',
+        p_staying: flying ? text(body.staying, 200) : '',
         p_notes: text(body.notes, 2000)
       })
     });

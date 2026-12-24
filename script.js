@@ -107,6 +107,20 @@ document.querySelectorAll('[data-request-form]').forEach((form) => {
   document.addEventListener('range-sync', showVehicle);
   showVehicle();
 
+  // Flying in: ask for arrival details, and make the phone number required.
+  const flying = () => form.elements.trip.value === 'Flying in';
+  function showArrival() {
+    form.querySelectorAll('[data-fly-only]').forEach((el) => {
+      el.hidden = !flying();
+      const input = el.querySelector('input');
+      if (input) input.disabled = !flying();
+    });
+    form.elements.phone.required = flying();
+    form.querySelector('[data-phone-optional]').hidden = flying();
+  }
+  form.elements.trip.addEventListener('change', showArrival);
+  showArrival();
+
   const f = form.elements;
   const button = form.querySelector('[type="submit"]');
   const say = (message) => { form.querySelector('.range-msg').textContent = message; };
@@ -122,6 +136,9 @@ document.querySelectorAll('[data-request-form]').forEach((form) => {
       'Gear: ' + f.gear.value,
       hasTent() ? 'Vehicle: ' + f.vehicle.value : null,
       hasTent() ? 'Crossbars: ' + f.crossbars.value : null,
+      'Trip: ' + f.trip.value,
+      flying() ? 'Landing: ' + f.arrival.value : null,
+      flying() ? 'Staying: ' + (f.staying.value || 'not provided') : null,
       'Pickup: ' + (f.start.value || 'not set'),
       'Return: ' + (f.end.value || 'not set'),
       '',
@@ -172,7 +189,8 @@ document.querySelectorAll('[data-request-form]').forEach((form) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: f.name.value, email: f.email.value, phone: f.phone.value, gear: f.gear.value,
-          vehicle: f.vehicle.value, crossbars: f.crossbars.value, start: f.start.value, end: f.end.value, notes: f.notes.value, website: f.website.value
+          vehicle: f.vehicle.value, crossbars: f.crossbars.value,
+          trip: f.trip.value, arrival: f.arrival.value, staying: f.staying.value, start: f.start.value, end: f.end.value, notes: f.notes.value, website: f.website.value
         })
       });
       result = await response.json();
@@ -190,6 +208,10 @@ document.querySelectorAll('[data-request-form]').forEach((form) => {
       say('You already have two requests on hold. Please email or text us to add another.');
     } else if (result.reason === 'vehicle') {
       say('Please add your vehicle and whether it has crossbars.');
+    } else if (result.reason === 'trip') {
+      say('Please choose fly in or local pickup.');
+    } else if (result.reason === 'arrival') {
+      say('Please add when you land and a phone number we can reach you at.');
     } else if (result.reason === 'invalid') {
       say('Please check your email address and dates, then try again.');
     } else {

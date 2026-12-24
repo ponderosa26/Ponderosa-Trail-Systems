@@ -104,7 +104,7 @@
     <div class="wrap">
       <div class="category-head reveal">
         <h2>Camp kitchen kit</h2>
-        <p>One tote with everything you need to cook for up to six people at camp. Just bring the food.</p>
+        <p><strong>Flying in? Leave the camp kitchen to us.</strong> Pick up a stove, fuel, cookware, dishes, cooler and water jug in Highland, all packed in one tote for up to six people. Just bring the food.</p>
       </div>
 
       <article class="rental-card rental-card-wide reveal">
@@ -196,7 +196,6 @@
         <form class="rental-form" id="rental-form" data-request-form>
           <label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
           <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-          <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
           <label>What do you want to rent?
             <select name="gear">
               <option>Rooftop tent</option>
@@ -225,7 +224,18 @@
             <input type="hidden" name="end">
           </div>
           <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="field-wide">Anything else?<textarea name="notes" rows="3" maxlength="2000" placeholder="Group size, trip location, questions"></textarea></label>
+          <label>Fly in or local pickup?
+            <select name="trip" required>
+              <option value="">Choose one</option>
+              <option>Local pickup</option>
+              <option>Flying in</option>
+            </select>
+          </label>
+          <label><span>Phone<span data-phone-optional> (optional)</span></span><input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+          <label data-fly-only hidden>When do you land?<input type="text" name="arrival" maxlength="100" placeholder="e.g. Friday, 2:30pm at SLC" required disabled></label>
+          <label data-fly-only hidden>Where are you staying? (optional)<input type="text" name="staying" maxlength="200" placeholder="City, hotel or campground" disabled></label>
+          <p class="fly-note" data-fly-only hidden>Pickup is in Highland, about 30 miles south of the Salt Lake airport. We'll contact you to set a time that works with your flight.</p>
+          <label class="field-wide">What else do you need? (optional)<textarea name="notes" rows="3" maxlength="2000" placeholder="Group size, other gear, questions"></textarea></label>
           <div class="field-wide request-actions">
             <button type="submit" class="btn btn-primary">Send request</button>
             <a href="mailto:ponderosatrailsystems@gmail.com" class="btn btn-secondary" data-text-us data-sms-body="Hey Connelly, I'm interested in renting gear from Ponderosa Trail Systems and I've got a couple questions">Text us instead</a>
