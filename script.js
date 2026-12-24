@@ -141,6 +141,208 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
   }
   if (q.get('start')) f.start.value = q.get('start');
   if (q.get('end')) f.end.value = q.get('end');
+  document.dispatchEvent(new Event('range-sync'));
   const target = document.getElementById('request');
   if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 150);
+})();
+
+// ---------------------------------------------------------------
+// Date range picker: one calendar for pickup + return.
+// After a pickup date is chosen it switches to the return date,
+// stays on the same month, and highlights the selected range.
+// To block booked dates later, return true from isBlocked(iso).
+// ---------------------------------------------------------------
+(function () {
+  const forms = Array.from(document.querySelectorAll('form')).filter((f) => f.querySelector('[data-range="start"]'));
+  if (!forms.length) return;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const toISO = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const fromISO = (s) => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const short = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const long = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const isBlocked = (iso) => false; // hook for inventory availability
+
+  const pop = document.createElement('div');
+  pop.className = 'range-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Choose rental dates');
+  pop.hidden = true;
+  document.body.appendChild(pop);
+
+  let st = null; // active state
+
+  function makeState(form) {
+    const s = {
+      form,
+      startBtn: form.querySelector('[data-range="start"]'),
+      endBtn: form.querySelector('[data-range="end"]'),
+      startIn: form.querySelector('input[name="start"]'),
+      endIn: form.querySelector('input[name="end"]'),
+      mode: 'start', view: null, hover: null
+    };
+    s.sync = () => {
+      const a = fromISO(s.startIn.value), b = fromISO(s.endIn.value);
+      s.startBtn.firstElementChild.textContent = a ? short(a) : 'Select date';
+      s.endBtn.firstElementChild.textContent = b ? short(b) : 'Select date';
+      s.startBtn.classList.toggle('has-value', !!a);
+      s.endBtn.classList.toggle('has-value', !!b);
+    };
+    s.startBtn.addEventListener('click', () => open(s, 'start'));
+    s.endBtn.addEventListener('click', () => open(s, 'end'));
+    s.sync();
+    return s;
+  }
+  const states = forms.map(makeState);
+  document.addEventListener('range-sync', () => states.forEach((s) => s.sync()));
+
+  function open(s, mode) {
+    st = s;
+    s.mode = mode;
+    const a = fromISO(s.startIn.value), b = fromISO(s.endIn.value);
+    if (mode === 'end' && !a) s.mode = 'start';
+    const base = (s.mode === 'end' ? a : a) || b || today;
+    s.view = new Date(base.getFullYear(), base.getMonth(), 1);
+    pop.hidden = false;
+    render();
+    place();
+    const focusDay = pop.querySelector('.rp-day.is-start, .rp-day.is-end, .rp-day:not([disabled])');
+    if (focusDay) focusDay.focus({ preventScroll: true });
+  }
+
+  function close(returnFocus) {
+    if (!st) return;
+    pop.hidden = true;
+    if (returnFocus) (st.mode === 'end' ? st.endBtn : st.startBtn).focus();
+    st = null;
+  }
+
+  function place() {
+    if (!st) return;
+    const r1 = st.startBtn.getBoundingClientRect(), r2 = st.endBtn.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const w = Math.min(vw - 24, vw >= 640 ? 620 : 360);
+    pop.style.width = w + 'px';
+    let left = Math.min(r1.left, r2.left) + window.scrollX;
+    left = Math.max(12 + window.scrollX, Math.min(left, window.scrollX + vw - w - 12));
+    pop.style.left = left + 'px';
+    pop.style.top = (Math.max(r1.bottom, r2.bottom) + window.scrollY + 8) + 'px';
+  }
+
+  function monthHTML(first) {
+    const a = fromISO(st.startIn.value), b = fromISO(st.endIn.value);
+    const endish = b || (st.mode === 'end' && a && st.hover && st.hover > a ? st.hover : null);
+    const name = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    let h = '<div class="rp-month"><div class="rp-title">' + name + '</div><div class="rp-grid" role="grid">';
+    ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach((d) => { h += '<span class="rp-dow" aria-hidden="true">' + d + '</span>'; });
+    for (let i = 0; i < first.getDay(); i++) h += '<span></span>';
+    const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(first.getFullYear(), first.getMonth(), d);
+      const iso = toISO(date);
+      const off = date < today || isBlocked(iso);
+      const cls = ['rp-day'];
+      if (a && date.getTime() === a.getTime()) { cls.push('is-start'); if (!endish) cls.push('solo'); }
+      if (endish && date.getTime() === endish.getTime()) cls.push(b ? 'is-end' : 'is-end is-preview');
+      if (a && endish && date > a && date < endish) cls.push('in-range');
+      if (date.getTime() === today.getTime()) cls.push('is-today');
+      const sel = cls.includes('is-start') || (cls.includes('is-end') && b);
+      h += '<button type="button" class="' + cls.join(' ') + '" data-iso="' + iso + '"' + (off ? ' disabled' : '') +
+        ' aria-label="' + long(date) + (off ? ', unavailable' : '') + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + d + '</button>';
+    }
+    return h + '</div></div>';
+  }
+
+  function render() {
+    const s = st;
+    const two = document.documentElement.clientWidth >= 640;
+    const m2 = new Date(s.view.getFullYear(), s.view.getMonth() + 1, 1);
+    const atMin = s.view.getFullYear() === today.getFullYear() && s.view.getMonth() === today.getMonth();
+    const a = fromISO(s.startIn.value), b = fromISO(s.endIn.value);
+    const nights = a && b ? Math.round((b - a) / 86400000) : 0;
+    const hint = s.mode === 'start' ? 'Select your pickup date' : 'Select your return date';
+    pop.innerHTML =
+      '<div class="rp-head">' +
+        '<button type="button" class="rp-nav" data-nav="-1" aria-label="Previous month"' + (atMin ? ' disabled' : '') + '>&#8249;</button>' +
+        '<p class="rp-hint" aria-live="polite">' + hint + '</p>' +
+        '<button type="button" class="rp-nav" data-nav="1" aria-label="Next month">&#8250;</button>' +
+      '</div>' +
+      '<div class="rp-months">' + monthHTML(s.view) + (two ? monthHTML(m2) : '') + '</div>' +
+      '<div class="rp-foot">' +
+        '<span class="rp-sum">' + (nights ? nights + (nights === 1 ? ' night' : ' nights') : '') + '</span>' +
+        '<button type="button" class="rp-link" data-act="clear">Clear</button>' +
+        '<button type="button" class="rp-done" data-act="done">Done</button>' +
+      '</div>';
+  }
+
+  function pick(iso) {
+    const s = st, d = fromISO(iso), a = fromISO(s.startIn.value);
+    if (s.mode === 'start' || !a || d < a) {
+      s.startIn.value = iso;
+      const b = fromISO(s.endIn.value);
+      if (b && b <= d) s.endIn.value = '';
+      s.mode = 'end';
+    } else if (d.getTime() === a.getTime()) {
+      return;
+    } else {
+      s.endIn.value = iso;
+      s.sync();
+      close(false);
+      s.endBtn.focus();
+      return;
+    }
+    s.sync();
+    render();
+    const next = pop.querySelector('[data-iso="' + iso + '"]');
+    if (next) next.focus({ preventScroll: true });
+  }
+
+  pop.addEventListener('click', (e) => {
+    if (!st) return;
+    const day = e.target.closest('.rp-day');
+    const nav = e.target.closest('[data-nav]');
+    const act = e.target.closest('[data-act]');
+    if (day && !day.disabled) pick(day.dataset.iso);
+    else if (nav && !nav.disabled) { st.view = new Date(st.view.getFullYear(), st.view.getMonth() + Number(nav.dataset.nav), 1); render(); }
+    else if (act && act.dataset.act === 'clear') { st.startIn.value = ''; st.endIn.value = ''; st.mode = 'start'; st.sync(); render(); }
+    else if (act && act.dataset.act === 'done') close(true);
+  });
+
+  pop.addEventListener('mouseover', (e) => {
+    if (!st || st.mode !== 'end' || st.endIn.value) return;
+    const day = e.target.closest('.rp-day');
+    const h = day && !day.disabled ? fromISO(day.dataset.iso) : null;
+    if ((h && st.hover && h.getTime() === st.hover.getTime()) || (!h && !st.hover)) return;
+    st.hover = h;
+    // update classes without rebuilding focus
+    const a = fromISO(st.startIn.value);
+    pop.querySelectorAll('.rp-day').forEach((btn) => {
+      const d = fromISO(btn.dataset.iso);
+      btn.classList.toggle('in-range', !!(a && h && h > a && d > a && d < h));
+      const prev = !!(h && h > a && d.getTime() === h.getTime());
+      btn.classList.toggle('is-end', prev);
+      btn.classList.toggle('is-preview', prev);
+      if (btn.classList.contains('is-start')) btn.classList.toggle('solo', !(h && h > a));
+    });
+  });
+
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    const day = e.target.closest('.rp-day');
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!day || !step) return;
+    e.preventDefault();
+    const d = fromISO(day.dataset.iso); d.setDate(d.getDate() + step);
+    if (d < today) return;
+    let target = pop.querySelector('[data-iso="' + toISO(d) + '"]');
+    if (!target) { st.view = new Date(st.view.getFullYear(), st.view.getMonth() + (step > 0 ? 1 : -1), 1); render(); target = pop.querySelector('[data-iso="' + toISO(d) + '"]'); }
+    if (target) target.focus();
+  });
+
+  document.addEventListener('mousedown', (e) => {
+    if (!st || pop.contains(e.target) || e.target.closest('.date-field')) return;
+    close(false);
+  });
+  window.addEventListener('resize', () => { if (st) { render(); place(); } });
 })();

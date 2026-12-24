@@ -58,8 +58,16 @@
             <option>Rooftop tent and kitchen kit</option>
           </select>
         </label>
-        <label>Pickup date<input type="date" name="start"></label>
-        <label>Return date<input type="date" name="end"></label>
+        <div class="field">
+          <span class="field-label" id="bb-start-label">Pickup date</span>
+          <button type="button" class="date-field" data-range="start" aria-haspopup="dialog" aria-labelledby="bb-start-label bb-start-val"><span id="bb-start-val">Select date</span></button>
+          <input type="hidden" name="start">
+        </div>
+        <div class="field">
+          <span class="field-label" id="bb-end-label">Return date</span>
+          <button type="button" class="date-field" data-range="end" aria-haspopup="dialog" aria-labelledby="bb-end-label bb-end-val"><span id="bb-end-val">Select date</span></button>
+          <input type="hidden" name="end">
+        </div>
         <button type="submit" class="btn btn-dark btn-arrow">Check availability</button>
       </form>
     </div>

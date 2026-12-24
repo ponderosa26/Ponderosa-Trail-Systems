@@ -2000,3 +2000,81 @@ header.scrolled .nav { background: rgba(10, 10, 10, 0.94); border: none; }
 
 /* photos back in color, slightly muted to keep the moody look */
 .hero, .systems-hero-bg, .about-hero-bg, .systems-video-bg { filter: saturate(0.85) contrast(1.03); }
+
+
+/* ---------- Date range picker ---------- */
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.booking-bar .field-label { font-size: 0.8rem; font-weight: 600; color: #404040; }
+.rental-form .field-label { font-size: 0.9rem; font-weight: 600; color: #404040; }
+
+.date-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #f1f1f0;
+  color: #737373;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.rental-form .date-field { height: 50px; padding: 0 16px; border-radius: 14px; font-size: 1rem; }
+.date-field.has-value { color: #0a0a0a; }
+.date-field:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 1px; }
+
+.range-pop {
+  position: absolute;
+  z-index: 60;
+  padding: 16px 18px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0a0a0a;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.range-pop[hidden] { display: none; }
+
+.rp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.rp-hint { margin: 0; font-size: 0.9rem; font-weight: 600; color: #404040; }
+.rp-nav {
+  width: 36px; height: 36px;
+  border: 1px solid #e5e5e5; border-radius: 6px;
+  background: #fff; color: #0a0a0a;
+  font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.rp-nav:disabled { opacity: 0.3; cursor: default; }
+
+.rp-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+.rp-title { text-align: center; font-weight: 700; font-size: 0.98rem; margin-bottom: 8px; }
+.rp-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.rp-dow { text-align: center; font-size: 0.75rem; font-weight: 600; color: #8a8a8a; padding: 4px 0 6px; }
+
+.rp-day {
+  height: 38px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #0a0a0a;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.rp-day:hover:not(:disabled) { background: #f1f1f0; border-radius: 6px; }
+.rp-day:disabled { color: #c4c4c4; cursor: default; text-decoration: line-through; text-decoration-color: #e0e0e0; }
+.rp-day.is-today { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.rp-day.in-range { background: #ececeb; border-radius: 0; }
+.rp-day.is-start, .rp-day.is-end { background: #0a0a0a; color: #fff; font-weight: 600; }
+.rp-day.is-start { border-radius: 6px 0 0 6px; }
+.rp-day.is-end { border-radius: 0 6px 6px 0; }
+.rp-day.solo { border-radius: 6px; }
+.rp-day.is-preview { background: #525252; }
+.rp-day:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 1px; position: relative; z-index: 1; }
+
+.rp-foot { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #ececec; }
+.rp-sum { flex: 1; font-size: 0.9rem; font-weight: 600; }
+.rp-link { border: none; background: none; color: #404040; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.rp-done { border: none; border-radius: 6px; background: #0a0a0a; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; padding: 8px 18px; cursor: pointer; }

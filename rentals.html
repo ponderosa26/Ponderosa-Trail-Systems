@@ -204,8 +204,16 @@
             </select>
           </label>
           <label>Vehicle and roof rack<input type="text" name="vehicle" placeholder="e.g. 2015 4Runner with crossbars"></label>
-          <label>Pickup date<input type="date" name="start"></label>
-          <label>Return date<input type="date" name="end"></label>
+          <div class="field">
+            <span class="field-label" id="rq-start-label">Pickup date</span>
+            <button type="button" class="date-field" data-range="start" aria-haspopup="dialog" aria-labelledby="rq-start-label rq-start-val"><span id="rq-start-val">Select date</span></button>
+            <input type="hidden" name="start">
+          </div>
+          <div class="field">
+            <span class="field-label" id="rq-end-label">Return date</span>
+            <button type="button" class="date-field" data-range="end" aria-haspopup="dialog" aria-labelledby="rq-end-label rq-end-val"><span id="rq-end-val">Select date</span></button>
+            <input type="hidden" name="end">
+          </div>
           <label class="field-wide">Anything else?<textarea name="notes" rows="3" placeholder="Group size, trip location, questions"></textarea></label>
           <div class="field-wide request-actions">
             <button type="submit" class="btn btn-primary">Send request</button>
