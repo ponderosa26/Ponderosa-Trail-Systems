@@ -39,13 +39,18 @@ module.exports = async (req, res) => {
 
     const [units, bookings] = await Promise.all([
       ask('gear_units?select=id,gear_type_id&is_active=eq.true&order=id'),
-      ask('bookings?select=unit_id,pickup_date,return_date&status=neq.cancelled&return_date=gte.' + from + '&order=pickup_date')
+      ask('bookings?select=unit_id,pickup_date,return_date,status,hold_expires_at&status=neq.cancelled&return_date=gte.' + from + '&order=pickup_date')
     ]);
+
+    // A hold that ran out no longer takes up dates.
+    const now = Date.now();
+    const current = bookings.filter((b) =>
+      !(b.status === 'held' && b.hold_expires_at && new Date(b.hold_expires_at) <= now));
 
     // Group the booked dates by item, and the items by gear type.
     const result = {};
     units.forEach((unit) => {
-      const busy = bookings
+      const busy = current
         .filter((b) => b.unit_id === unit.id)
         .map((b) => [b.pickup_date, b.return_date]);
       (result[unit.gear_type_id] = result[unit.gear_type_id] || []).push(busy);

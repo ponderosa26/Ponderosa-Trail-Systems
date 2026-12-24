@@ -190,11 +190,12 @@
       <div class="request-panel reveal">
         <div class="section-head">
           <h2>Request dates</h2>
-          <p>Fill this in and it opens an email to us with everything filled out. Prefer to text? Use the button below the form.</p>
+          <p>Send a request and we'll hold your dates for 24 hours while we check the details and send you a quote. Nothing is charged now.</p>
         </div>
         <form class="rental-form" id="rental-form">
-          <label>Your name<input type="text" name="name" autocomplete="name" required></label>
-          <label>Email or phone<input type="text" name="contact" autocomplete="email" required></label>
+          <label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
           <label>What do you want to rent?
             <select name="gear">
               <option>Rooftop tent</option>
@@ -203,7 +204,7 @@
               <option>Other camp gear</option>
             </select>
           </label>
-          <label>Vehicle and roof rack<input type="text" name="vehicle" placeholder="e.g. 2015 4Runner with crossbars"></label>
+          <label>Vehicle and roof rack<input type="text" name="vehicle" maxlength="200" placeholder="e.g. 2015 4Runner with crossbars"></label>
           <div class="field">
             <span class="field-label" id="rq-start-label">Pickup date</span>
             <button type="button" class="date-field" data-range="start" aria-haspopup="dialog" aria-labelledby="rq-start-label rq-start-val"><span id="rq-start-val">Select date</span></button>
@@ -214,12 +215,13 @@
             <button type="button" class="date-field" data-range="end" aria-haspopup="dialog" aria-labelledby="rq-end-label rq-end-val"><span id="rq-end-val">Select date</span></button>
             <input type="hidden" name="end">
           </div>
-          <label class="field-wide">Anything else?<textarea name="notes" rows="3" placeholder="Group size, trip location, questions"></textarea></label>
+          <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <label class="field-wide">Anything else?<textarea name="notes" rows="3" maxlength="2000" placeholder="Group size, trip location, questions"></textarea></label>
           <div class="field-wide request-actions">
             <button type="submit" class="btn btn-primary">Send request</button>
             <a href="mailto:ponderosatrailsystems@gmail.com" class="btn btn-secondary" data-text-us data-sms-body="Hey Connelly, I'm interested in renting gear from Ponderosa Trail Systems and I've got a couple questions">Text us instead</a>
           </div>
-          <p class="field-wide form-note">We use what you send only to reply and arrange your rental. See our <a href="privacy.html">Privacy Policy</a>.</p>
+          <p class="field-wide form-note">A request holds your dates but isn't a confirmed rental until we confirm it. We use what you send only to reply and arrange your rental. See our <a href="privacy.html">Privacy Policy</a>.</p>
         </form>
       </div>
     </div>

@@ -83,7 +83,7 @@ if (dots.length) {
   });
 })();
 
-// Rental request form: builds a ready-to-send email (no server needed)
+// Rental request form: saves the request and holds the dates
 (function () {
   const form = document.getElementById('rental-form');
   if (!form) return;
@@ -97,22 +97,90 @@ if (dots.length) {
     });
   });
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = form.elements;
+  const f = form.elements;
+  const button = form.querySelector('[type="submit"]');
+  const say = (message) => { form.querySelector('.range-msg').textContent = message; };
+  const nice = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+
+  // A ready-to-send email with everything filled in
+  function emailLink(reference) {
     const lines = [
+      reference ? 'Reference: ' + reference : null,
       'Name: ' + f.name.value,
-      'Contact: ' + f.contact.value,
+      'Email: ' + f.email.value,
+      'Phone: ' + (f.phone.value || 'not provided'),
       'Gear: ' + f.gear.value,
       'Vehicle / rack: ' + (f.vehicle.value || 'not provided'),
       'Pickup: ' + (f.start.value || 'not set'),
       'Return: ' + (f.end.value || 'not set'),
       '',
-      f.notes.value || ''
-    ];
-    const subject = 'Rental request: ' + f.gear.value;
-    window.location.href = 'mailto:ponderosatrailsystems@gmail.com?subject=' + encodeURIComponent(subject) +
+      f.notes.value
+    ].filter((line) => line !== null);
+    return 'mailto:ponderosatrailsystems@gmail.com?subject=' +
+      encodeURIComponent('Rental request' + (reference ? ' ' + reference : '') + ': ' + f.gear.value) +
       '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function showHeld(result) {
+    const until = new Date(result.hold_expires_at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const link = emailLink(result.reference);
+    const box = document.createElement('div');
+    box.className = 'held';
+    box.tabIndex = -1;
+    const add = (tag, message, cls) => { const el = document.createElement(tag); el.textContent = message; if (cls) el.className = cls; box.appendChild(el); return el; };
+    add('h2', 'Your dates are on hold');
+    add('p', f.gear.value + ', ' + nice(f.start.value) + ' to ' + nice(f.end.value) + '.');
+    add('p', 'Your reference is ' + result.reference + '. We\'re holding this until ' + until + '.');
+    add('p', 'One last step: send us the email that just opened so we can confirm. If it didn\'t open, use the button below.');
+    const a = add('a', 'Email us to confirm', 'btn btn-primary');
+    a.href = link;
+    const panel = form.closest('.request-panel');
+    panel.replaceChildren(box);
+    box.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'center' });
+    window.location.href = link;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say('');
+
+    // Gear we don't track in the database yet still goes by email.
+    if (f.gear.value === 'Other camp gear') { window.location.href = emailLink(); return; }
+    if (!f.start.value || !f.end.value) { say('Please choose your pickup and return dates.'); return; }
+
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Holding your dates...';
+    let result;
+    try {
+      const response = await fetch('/api/request-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: f.name.value, email: f.email.value, phone: f.phone.value, gear: f.gear.value,
+          vehicle: f.vehicle.value, start: f.start.value, end: f.end.value, notes: f.notes.value, website: f.website.value
+        })
+      });
+      result = await response.json();
+    } catch (err) {
+      result = { ok: false, reason: 'server' };
+    }
+    button.disabled = false;
+    button.textContent = label;
+
+    if (result.ok) { showHeld(result); return; }
+    if (result.reason === 'taken') {
+      say('Someone just booked those dates. Please pick new ones.');
+      document.dispatchEvent(new Event('stock-changed'));
+    } else if (result.reason === 'too_many') {
+      say('You already have two requests on hold. Please email or text us to add another.');
+    } else if (result.reason === 'invalid') {
+      say('Please check your email address and dates, then try again.');
+    } else {
+      say('We couldn\'t hold your dates online, so your request is opening as an email instead. Please send it to finish.');
+      window.location.href = emailLink();
+    }
   });
 })();
 
@@ -242,6 +310,7 @@ document.querySelectorAll('.video-toggle').forEach((btn) => {
   }
   const states = forms.map(makeState);
   document.addEventListener('range-sync', () => states.forEach((s) => s.sync()));
+  document.addEventListener('stock-changed', () => { loadedAt = 0; loadStock(); });
   loadStock();
 
   function open(s, mode) {
